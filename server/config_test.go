@@ -121,3 +121,25 @@ func TestNewConfigPoolLimitsInvalid(t *testing.T) {
 	_, err := NewConfig("testdata/config5.yaml")
 	assert.ErrorContains(t, err, "Config.Pools[0].MaxLifetime")
 }
+
+func TestNewConfigRepository(t *testing.T) {
+	config, err := NewConfig("testdata/config6.yaml")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	assert.Equal(t, "octocat/hello-world", config.Pools[0].Runner.Repository)
+	assert.Empty(t, config.Pools[0].Runner.Organization)
+	assert.Equal(t, int64(1), config.Pools[0].Runner.GroupID)
+}
+
+func TestNewConfigRepositoryInvalid(t *testing.T) {
+	// A pool must set exactly one of organization and repository, and the
+	// repository must be in owner/repo format.
+	_, err := NewConfig("testdata/config7.yaml")
+	assert.ErrorContains(t, err, "Config.Pools[0].Runner.Organization")
+	assert.ErrorContains(t, err, "Config.Pools[1].Runner.Organization")
+	assert.ErrorContains(t, err, "Config.Pools[2].Runner.Repository")
+	assert.ErrorContains(t, err, "Config.Pools[3].Runner.Repository")
+	assert.ErrorContains(t, err, "Config.Pools[4].Runner.Repository")
+}

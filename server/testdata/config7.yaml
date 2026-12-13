@@ -1,0 +1,98 @@
+---
+bind_address: 0.0.0.0:8080
+
+github:
+  app_private_key: |
+    -----BEGIN RSA PRIVATE KEY-----
+  app_id: 12345
+
+pools:
+- name: fireactions-both
+  replicas: 1
+  runner:
+    name: fireactions-both
+    image: ghcr.io/hostinger/fireactions/runner:ubuntu-20.04-x64-2.310.2
+    image_pull_policy: IfNotPresent
+    group_id: 1
+    organization: hostinger
+    repository: octocat/hello-world
+    labels:
+    - self-hosted
+  firecracker:
+    binary_path: firecracker
+    kernel_image_path: /var/lib/fireactions/vmlinux
+    kernel_args: "console=ttyS0 noapic reboot=k panic=1 pci=off nomodules rw"
+    machine_config:
+      mem_size_mib: 2048
+      vcpu_count: 2
+- name: fireactions-none
+  replicas: 1
+  runner:
+    name: fireactions-none
+    image: ghcr.io/hostinger/fireactions/runner:ubuntu-20.04-x64-2.310.2
+    image_pull_policy: IfNotPresent
+    group_id: 1
+    labels:
+    - self-hosted
+  firecracker:
+    binary_path: firecracker
+    kernel_image_path: /var/lib/fireactions/vmlinux
+    kernel_args: "console=ttyS0 noapic reboot=k panic=1 pci=off nomodules rw"
+    machine_config:
+      mem_size_mib: 2048
+      vcpu_count: 2
+- name: fireactions-invalid
+  replicas: 1
+  runner:
+    name: fireactions-invalid
+    image: ghcr.io/hostinger/fireactions/runner:ubuntu-20.04-x64-2.310.2
+    image_pull_policy: IfNotPresent
+    group_id: 1
+    repository: hello-world
+    labels:
+    - self-hosted
+  firecracker:
+    binary_path: firecracker
+    kernel_image_path: /var/lib/fireactions/vmlinux
+    kernel_args: "console=ttyS0 noapic reboot=k panic=1 pci=off nomodules rw"
+    machine_config:
+      mem_size_mib: 2048
+      vcpu_count: 2
+
+- name: fireactions-no-name
+  replicas: 1
+  runner:
+    name: fireactions-no-name
+    image: ghcr.io/hostinger/fireactions/runner:ubuntu-20.04-x64-2.310.2
+    image_pull_policy: IfNotPresent
+    group_id: 1
+    repository: owner/
+    labels:
+    - self-hosted
+  firecracker:
+    binary_path: firecracker
+    kernel_image_path: /var/lib/fireactions/vmlinux
+    kernel_args: "console=ttyS0 noapic reboot=k panic=1 pci=off nomodules rw"
+    machine_config:
+      mem_size_mib: 2048
+      vcpu_count: 2
+
+- name: fireactions-nested
+  replicas: 1
+  runner:
+    name: fireactions-nested
+    image: ghcr.io/hostinger/fireactions/runner:ubuntu-20.04-x64-2.310.2
+    image_pull_policy: IfNotPresent
+    group_id: 1
+    repository: a/b/c
+    labels:
+    - self-hosted
+  firecracker:
+    binary_path: firecracker
+    kernel_image_path: /var/lib/fireactions/vmlinux
+    kernel_args: "console=ttyS0 noapic reboot=k panic=1 pci=off nomodules rw"
+    machine_config:
+      mem_size_mib: 2048
+      vcpu_count: 2
+
+log_level: debug
