@@ -104,14 +104,23 @@ pools:
     #
     # GitHub runner group ID. 1 is the default group.
     #
-    # Required: true
+    # Required: true, unless repository is set (then defaults to 1)
     group_id: 1
     #
     # Organization name.
     #
-    # Required: true
+    # Required: true, unless repository is set
     #
     organization: hostinger
+    #
+    # Repository in owner/repo format. Registers the runners with a single
+    # repository instead of an organization, e.g. one owned by a personal account.
+    # The GitHub App must be installed on the repository. Mutually exclusive with
+    # organization.
+    #
+    # Required: false
+    #
+    # repository: octocat/hello-world
     #
     # Labels to apply to the GitHub runner.
     #
