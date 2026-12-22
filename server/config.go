@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/firecracker-microvm/firecracker-go-sdk"
 	"github.com/firecracker-microvm/firecracker-go-sdk/client/models"
@@ -43,8 +44,9 @@ type RunnerConfig struct {
 	Name            string   `yaml:"name" validate:"required"`
 	ImagePullPolicy string   `yaml:"image_pull_policy" validate:"required,oneof=Always Never IfNotPresent"`
 	Image           string   `yaml:"image" validate:"required"`
-	Organization    string   `yaml:"organization" validate:"required"`
-	GroupID         int64    `yaml:"group_id" validate:"required"`
+	Organization    string   `yaml:"organization" validate:"required_without=Repository,excluded_with=Repository"`
+	Repository      string   `yaml:"repository" validate:"required_without=Organization,omitempty,github_repository"`
+	GroupID         int64    `yaml:"group_id" validate:"required_without=Repository"`
 	Labels          []string `yaml:"labels" validate:"required"`
 }
 
@@ -148,6 +150,14 @@ func NewConfig(path string) (*Config, error) {
 		return nil, fmt.Errorf("validate: %w", err)
 	}
 
+	// Personal accounts have no runner groups; repository runners join the
+	// default group.
+	for _, pool := range c.Pools {
+		if pool.Runner.Repository != "" && pool.Runner.GroupID == 0 {
+			pool.Runner.GroupID = 1
+		}
+	}
+
 	return c, nil
 }
 
@@ -167,5 +177,14 @@ func (c *Config) Load() error {
 
 // Validate validates the configuration.
 func (c *Config) Validate() error {
-	return validator.New().Struct(c)
+	validate := validator.New()
+	err := validate.RegisterValidation("github_repository", func(fl validator.FieldLevel) bool {
+		owner, name, ok := strings.Cut(fl.Field().String(), "/")
+		return ok && owner != "" && name != "" && !strings.Contains(name, "/")
+	})
+	if err != nil {
+		return err
+	}
+
+	return validate.Struct(c)
 }
